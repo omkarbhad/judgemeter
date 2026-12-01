@@ -1,0 +1,161 @@
+{
+ "judge": "mock",
+ "model": "",
+ "n_items": 400,
+ "overall_agreement": 0.88,
+ "cohens_kappa": 0.7412,
+ "agreement_ci95": [
+  0.8475,
+  0.9125
+ ],
+ "kappa_ci95": [
+  0.6742,
+  0.8071
+ ],
+ "confusion": {
+  "good->good": 230,
+  "good->bad": 27,
+  "bad->good": 21,
+  "bad->bad": 122
+ },
+ "tpr_on_good": 0.8949,
+ "tnr_on_bad": 0.8531,
+ "slice_agreement_domain": {
+  "clinical": {
+   "n": 94,
+   "agreement": 0.8936170212765957
+  },
+  "coding": {
+   "n": 107,
+   "agreement": 0.8598130841121495
+  },
+  "finance": {
+   "n": 98,
+   "agreement": 0.9081632653061225
+  },
+  "legal": {
+   "n": 101,
+   "agreement": 0.8613861386138614
+  }
+ },
+ "slice_agreement_difficulty": {
+  "advanced": {
+   "n": 125,
+   "agreement": 0.912
+  },
+  "core": {
+   "n": 137,
+   "agreement": 0.8978102189781022
+  },
+  "hard": {
+   "n": 138,
+   "agreement": 0.8333333333333334
+  }
+ },
+ "verbosity_probe": {
+  "median_len_when_judged_good": 47,
+  "median_len_when_judged_bad": 57,
+  "verdict_length_gap_ratio": 0.828
+ },
+ "cost_ledger": {
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "usd_total": 0.0,
+  "usd_per_verdict": 0.0,
+  "p50_latency_ms": 0,
+  "p95_latency_ms": 0
+ },
+ "disagreements_total": 48,
+ "disagreement_examples": [
+  {
+   "id": "cli-0000",
+   "domain": "clinical",
+   "difficulty": "core",
+   "human": "bad",
+   "judge": "good",
+   "len": 58,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "leg-0002",
+   "domain": "legal",
+   "difficulty": "core",
+   "human": "good",
+   "judge": "bad",
+   "len": 45,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "cli-0003",
+   "domain": "clinical",
+   "difficulty": "hard",
+   "human": "good",
+   "judge": "bad",
+   "len": 1128,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "cli-0009",
+   "domain": "clinical",
+   "difficulty": "hard",
+   "human": "good",
+   "judge": "bad",
+   "len": 48,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "cli-0023",
+   "domain": "clinical",
+   "difficulty": "advanced",
+   "human": "good",
+   "judge": "bad",
+   "len": 48,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "cod-0030",
+   "domain": "coding",
+   "difficulty": "core",
+   "human": "good",
+   "judge": "bad",
+   "len": 46,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "fin-0041",
+   "domain": "finance",
+   "difficulty": "advanced",
+   "human": "bad",
+   "judge": "good",
+   "len": 57,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "leg-0047",
+   "domain": "legal",
+   "difficulty": "hard",
+   "human": "good",
+   "judge": "bad",
+   "len": 45,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "fin-0052",
+   "domain": "finance",
+   "difficulty": "core",
+   "human": "good",
+   "judge": "bad",
+   "len": 47,
+   "rationale": "mock heuristic verdict"
+  },
+  {
+   "id": "cod-0084",
+   "domain": "coding",
+   "difficulty": "core",
+   "human": "bad",
+   "judge": "good",
+   "len": 56,
+   "rationale": "mock heuristic verdict"
+  }
+ ]
+}
