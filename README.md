@@ -21,9 +21,10 @@ python3 make_sample.py                                  # 400-item synthetic cor
 python3 judgemeter.py --data data/sample.csv --judge mock --out out
 cat out/report.md
 ```
-Smoke-run results on the synthetic corpus: **87.5% agreement, κ 0.737,
-hard-difficulty slice collapses to 79%** (⚠️ flagged automatically),
-TPR(good) 0.86 vs TNR(bad) 0.90 asymmetry surfaced, 50 disagreements exported
+Smoke-run results on the synthetic corpus (see `out/results.json`): **88.0%
+agreement, κ 0.741 [0.674–0.807], hard-difficulty slice drops to 83.3%**
+(⚠️ flagged automatically),
+TPR(good) 0.89 vs TNR(bad) 0.85 asymmetry surfaced, 48 disagreements exported
 as adjudication examples. The mock judge *was built to have these flaws* —
 the point is that the harness finds them, which is what it will do to a real judge.
 
