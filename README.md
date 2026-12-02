@@ -75,7 +75,9 @@ python3 judgemeter.py --data data/your.csv --judge openai --model <model> \
   [LLM-judge-reporting](https://github.com/UW-Madison-Lee-Lab/LLM-judge-reporting), Lee et al. 2025).
 - **Position-swap consistency** for pairwise judges (call judge(A,B) then judge(B,A);
   flip-rate = position bias) — concept from Walling et al., *Pairwise Judge
-  Debiasing* (arXiv 2504.01990, 2025).
+  Debiasing* (arXiv 2504.01990, 2025). Runnable proof:
+  `python3 examples/position_swap_probe.py` recovers a planted 0.25 position bias
+  as **flip-rate 0.2583 on 120 pairs** (`out/swap_results.json`).
 
 ## What calibrated looks like (the bars worth calibrating to)
 - Snorkel discloses its Underwrite judge as **94.5% agreement with human
@@ -106,7 +108,9 @@ python3 judgemeter.py --data data/your.csv --judge openai --model <model> \
 - [x] slice analysis, κ, TPR/TNR asymmetry, verbosity probe, cost ledger
 - [x] per-criterion κ / PABAK / Gwet AC1 vs human ceiling + rewrite→re-score loop (`examples/criterion_level.py`)
 - [ ] ordinal label schemas + weighted κ
-- [ ] position-bias probe wired into the CLI (helper `pairwise_swap_consistency()` exists; not yet run on a corpus)
+- [x] position-bias probe: helper `pairwise_swap_consistency()` run on a seeded
+      pairwise corpus (`examples/position_swap_probe.py`, flip-rate 0.2583 vs
+      planted 0.25); wiring into the main CLI for real pairwise judges is open
 - [ ] judge ensemble + agreement-matrix distillation signal
 - [ ] drift tracking across model versions (frozen holdout runs)
 - [ ] MT-Bench transfer run (needs the human-judgment export; method ready, numbers absent until run)

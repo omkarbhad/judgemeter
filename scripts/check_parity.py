@@ -6,6 +6,7 @@ import json, re, sys
 README = open("README.md").read()
 res = json.load(open("out/results.json"))
 crit = json.load(open("out/criterion_results.json"))
+swap = json.load(open("out/swap_results.json"))
 
 checks = [
     ("n_items 400", "400-item" in README and res["n_items"] == 400),
@@ -24,6 +25,8 @@ checks = [
         and crit["rubric_v1"]["safety"]["judge_vs_human"]["kappa"] == 0.485
         and crit["rubric_v1"]["safety"]["judge_vs_human"]["pabak"] == 0.825
         and crit["rubric_v1"]["safety"]["judge_vs_human"]["gwet_ac1"] == 0.895),
+    ("swap flip 0.2583/120", "0.2583" in README and "120 pairs" in README
+        and swap["probe"]["flip_rate"] == 0.2583 and swap["probe"]["n"] == 120),
 ]
 bad = [name for name, ok in checks if not ok]
 for name, ok in checks:
