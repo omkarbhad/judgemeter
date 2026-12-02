@@ -15,7 +15,7 @@ Usage:
   python3 judgemeter.py --data data/sample.csv --judge mock
   python3 judgemeter.py --data data/your.csv --judge openai --model <model>
 """
-import argparse, csv, json, math, os, random, statistics, sys, time, urllib.request
+import argparse, csv, json, math, os, random, statistics, sys, time, urllib.request, zlib
 from collections import defaultdict
 from dataclasses import dataclass, asdict
 
@@ -58,7 +58,8 @@ Respond ONLY as JSON: {"label": "good"|"bad", "rationale": "<one sentence>"}"""
 def judge_mock(item, seed=7):
     """Deterministic simulated judge with realistic flaws: verbosity bias
     and ~12% noise concentrated on hard items — so the harness has something true to find."""
-    rng = random.Random(hash(item.id + item.response) & 0xffffffff ^ seed)
+    # zlib.crc32, not hash(): Python salts str hashes per process, which made this judge non-deterministic
+    rng = random.Random(zlib.crc32((item.id + item.response).encode("utf-8")) ^ seed)
     true_good = item.human_label == "good"
     p_correct = 0.93 if item.difficulty != "hard" else 0.78
     if len(item.response) > 600:            # verbosity blind spot

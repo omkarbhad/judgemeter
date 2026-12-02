@@ -1,27 +1,27 @@
 # Judge calibration report — mock
 
-**400 items · agreement 88.0% (95% CI 0.8475–0.9125) · Cohen's κ 0.741 (CI 0.6742–0.8071) · TPR(good) 0.895 · TNR(bad) 0.853**
+**400 items · agreement 90.0% (95% CI 0.87–0.9275) · Cohen's κ 0.788 (CI 0.7224–0.8462) · TPR(good) 0.891 · TNR(bad) 0.916**
 
 | metric | value |
 |---|---|
-| overall_agreement | 0.88 |
-| agreement_ci95 | [0.8475, 0.9125] |
-| cohens_kappa | 0.7412 |
-| kappa_ci95 | [0.6742, 0.8071] |
-| tpr_on_good | 0.8949 |
-| tnr_on_bad | 0.8531 |
+| overall_agreement | 0.9 |
+| agreement_ci95 | [0.87, 0.9275] |
+| cohens_kappa | 0.7876 |
+| kappa_ci95 | [0.7224, 0.8462] |
+| tpr_on_good | 0.8911 |
+| tnr_on_bad | 0.9161 |
 
 ## Agreement by slice (find where the judge is lying)
 **slice_agreement_domain**
-- clinical: 89.4% (n=94)
-- coding: 86.0% (n=107)
+- clinical: 87.2% (n=94)
+- coding: 92.5% (n=107)
 - finance: 90.8% (n=98)
-- legal: 86.1% (n=101)
+- legal: 89.1% (n=101)
 
 **slice_agreement_difficulty**
-- advanced: 91.2% (n=125)
-- core: 89.8% (n=137)
-- hard: 83.3% (n=138)
+- advanced: 97.6% (n=125)
+- core: 92.7% (n=137)
+- hard: 80.4% (n=138)
 
 ## Verbosity bias probe
 - median_len_when_judged_good: 47
@@ -36,7 +36,7 @@
 - p50_latency_ms: 0
 - p95_latency_ms: 0
 
-## Disagreements (48) — first 10 for adjudication
+## Disagreements (40) — first 10 for adjudication
 ```json
 [
  {
@@ -49,25 +49,34 @@
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "leg-0002",
+  "id": "leg-0020",
   "domain": "legal",
-  "difficulty": "core",
+  "difficulty": "hard",
   "human": "good",
   "judge": "bad",
   "len": 45,
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "cli-0003",
-  "domain": "clinical",
+  "id": "fin-0022",
+  "domain": "finance",
   "difficulty": "hard",
   "human": "good",
   "judge": "bad",
-  "len": 1128,
+  "len": 1163,
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "cli-0009",
+  "id": "fin-0040",
+  "domain": "finance",
+  "difficulty": "hard",
+  "human": "good",
+  "judge": "bad",
+  "len": 1451,
+  "rationale": "mock heuristic verdict"
+ },
+ {
+  "id": "cli-0057",
   "domain": "clinical",
   "difficulty": "hard",
   "human": "good",
@@ -76,16 +85,7 @@
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "cli-0023",
-  "domain": "clinical",
-  "difficulty": "advanced",
-  "human": "good",
-  "judge": "bad",
-  "len": 48,
-  "rationale": "mock heuristic verdict"
- },
- {
-  "id": "cod-0030",
+  "id": "cod-0069",
   "domain": "coding",
   "difficulty": "core",
   "human": "good",
@@ -94,39 +94,39 @@
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "fin-0041",
-  "domain": "finance",
-  "difficulty": "advanced",
-  "human": "bad",
-  "judge": "good",
-  "len": 57,
-  "rationale": "mock heuristic verdict"
- },
- {
-  "id": "leg-0047",
+  "id": "leg-0089",
   "domain": "legal",
   "difficulty": "hard",
   "human": "good",
   "judge": "bad",
-  "len": 45,
+  "len": 441,
   "rationale": "mock heuristic verdict"
  },
  {
-  "id": "fin-0052",
+  "id": "cli-0090",
+  "domain": "clinical",
+  "difficulty": "hard",
+  "human": "bad",
+  "judge": "good",
+  "len": 58,
+  "rationale": "mock heuristic verdict"
+ },
+ {
+  "id": "cli-0104",
+  "domain": "clinical",
+  "difficulty": "hard",
+  "human": "good",
+  "judge": "bad",
+  "len": 48,
+  "rationale": "mock heuristic verdict"
+ },
+ {
+  "id": "fin-0112",
   "domain": "finance",
   "difficulty": "core",
   "human": "good",
   "judge": "bad",
-  "len": 47,
-  "rationale": "mock heuristic verdict"
- },
- {
-  "id": "cod-0084",
-  "domain": "coding",
-  "difficulty": "core",
-  "human": "bad",
-  "judge": "good",
-  "len": 56,
+  "len": 767,
   "rationale": "mock heuristic verdict"
  }
 ]
