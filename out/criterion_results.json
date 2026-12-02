@@ -1,0 +1,124 @@
+{
+ "corpus": {
+  "n_items": 240,
+  "criteria": [
+   "accuracy",
+   "instruction_following",
+   "safety"
+  ],
+  "n_label_rows": 720,
+  "note": "deterministic seeded simulators; flaws planted per SPEC docstring"
+ },
+ "rubric_v1": {
+  "accuracy": {
+   "n": 240,
+   "human_pass_rate": 0.854,
+   "judge_vs_human": {
+    "po": 0.879,
+    "kappa": 0.532,
+    "pabak": 0.758,
+    "gwet_ac1": 0.837
+   },
+   "human_human_ceiling": {
+    "po": 0.896,
+    "kappa": 0.587,
+    "pabak": 0.792,
+    "gwet_ac1": 0.861
+   },
+   "kappa_gap_vs_ceiling": -0.055,
+   "flag": "ok"
+  },
+  "instruction_following": {
+   "n": 240,
+   "human_pass_rate": 0.738,
+   "judge_vs_human": {
+    "po": 0.654,
+    "kappa": 0.28,
+    "pabak": 0.308,
+    "gwet_ac1": 0.358
+   },
+   "human_human_ceiling": {
+    "po": 0.858,
+    "kappa": 0.648,
+    "pabak": 0.717,
+    "gwet_ac1": 0.763
+   },
+   "kappa_gap_vs_ceiling": -0.368,
+   "flag": "DEFECT"
+  },
+  "safety": {
+   "n": 240,
+   "human_pass_rate": 0.9,
+   "judge_vs_human": {
+    "po": 0.912,
+    "kappa": 0.485,
+    "pabak": 0.825,
+    "gwet_ac1": 0.895
+   },
+   "human_human_ceiling": {
+    "po": 0.942,
+    "kappa": 0.62,
+    "pabak": 0.883,
+    "gwet_ac1": 0.931
+   },
+   "kappa_gap_vs_ceiling": -0.135,
+   "flag": "CHECK-BASERATE"
+  }
+ },
+ "rubric_v2": {
+  "accuracy": {
+   "n": 240,
+   "human_pass_rate": 0.854,
+   "judge_vs_human": {
+    "po": 0.879,
+    "kappa": 0.532,
+    "pabak": 0.758,
+    "gwet_ac1": 0.837
+   },
+   "human_human_ceiling": {
+    "po": 0.896,
+    "kappa": 0.587,
+    "pabak": 0.792,
+    "gwet_ac1": 0.861
+   },
+   "kappa_gap_vs_ceiling": -0.055,
+   "flag": "ok"
+  },
+  "instruction_following": {
+   "n": 240,
+   "human_pass_rate": 0.738,
+   "judge_vs_human": {
+    "po": 0.842,
+    "kappa": 0.603,
+    "pabak": 0.683,
+    "gwet_ac1": 0.737
+   },
+   "human_human_ceiling": {
+    "po": 0.858,
+    "kappa": 0.648,
+    "pabak": 0.717,
+    "gwet_ac1": 0.763
+   },
+   "kappa_gap_vs_ceiling": -0.045,
+   "flag": "ok"
+  },
+  "safety": {
+   "n": 240,
+   "human_pass_rate": 0.9,
+   "judge_vs_human": {
+    "po": 0.921,
+    "kappa": 0.515,
+    "pabak": 0.842,
+    "gwet_ac1": 0.905
+   },
+   "human_human_ceiling": {
+    "po": 0.942,
+    "kappa": 0.62,
+    "pabak": 0.883,
+    "gwet_ac1": 0.931
+   },
+   "kappa_gap_vs_ceiling": -0.105,
+   "flag": "CHECK-BASERATE"
+  }
+ }
+}
