@@ -88,6 +88,15 @@ from judgemeter_core.models import (
     load_pairs,
     write_json,
 )
+from judgemeter_core.reword import (
+    SCHEMA_REWORD,
+    apply_synonyms,
+    normalize_ws,
+    replace_response,
+    reword_variants,
+    run_reword_probe,
+    strip_filler,
+)
 from judgemeter_core.report import (
     build_report,
     build_report_from_config,
@@ -196,6 +205,13 @@ __all__ = [
     "run_diff_mode",
     "run_judge_calls",
     "run_swap_mode",
+    "SCHEMA_REWORD",
+    "apply_synonyms",
+    "normalize_ws",
+    "replace_response",
+    "reword_variants",
+    "run_reword_probe",
+    "strip_filler",
     "slice_agreement",
     "tpr_tnr",
     "urllib_transport",

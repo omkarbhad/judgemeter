@@ -5,6 +5,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Reword (wording-sensitivity) probe: `judgemeter_core/reword.py` (`run_reword_probe`, `reword_variants`) plus `examples/reword_probe.py` and claim tests. Deterministic meaning-preserving response variants; per-variant flip rates versus the original verdict; invariant and surface-keyed judges covered in `tests/test_reword.py`.
+
 ### Fixed
 - Real judge: unparseable output and labels outside the allowed set are no longer turned into `bad`; they are excluded from agreement statistics and reported under `judge_output_failures` (a high rate is a `DEFECT`). Labels are matched case-insensitively.
 - Real judge: retries with exponential backoff and jitter on HTTP 429/5xx and network errors, honouring `Retry-After`; verdicts are checkpointed to JSONL and an interrupted run resumes (`--checkpoint`).

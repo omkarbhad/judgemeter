@@ -2,7 +2,7 @@
 
 **Prove the grader before trusting the number.**
 
-A dependency-free Python harness that calibrates an LLM-as-a-judge against held-out human labels, surfaces per-slice failures and TPR/TNR asymmetry (see the [glossary](#glossary)), probes verbosity and pairwise position bias, separates rubric defects from base-rate artifacts, and emits machine-readable JSON plus a stakeholder markdown report.
+A dependency-free Python harness that calibrates an LLM-as-a-judge against held-out human labels, surfaces per-slice failures and TPR/TNR asymmetry (see the [glossary](#glossary)), probes verbosity, pairwise position, and wording sensitivity, separates rubric defects from base-rate artifacts, and emits machine-readable JSON plus a stakeholder markdown report.
 
 ## 2-Minute Quickstart
 
@@ -109,6 +109,18 @@ python3 judgemeter.py --mode diff --baseline out/run_a/results.json \
 ```
 
 Writes `<out>/diff_results.json` and `<out>/diff_report.md` (Python API: `judgemeter.compare_runs(baseline, candidate)`).
+
+### Reword (wording-sensitivity) probe (`examples/reword_probe.py`)
+
+A judge that keys on surface form instead of content changes its mind when the same answer
+is re-worded. The probe builds deterministic, meaning-preserving variants of each response
+(filler removal, fixed-pair synonym swaps, a neutral prefix, whitespace normalization),
+judges every variant, and reports the flip rate versus the original verdict as
+`wording_sensitivity` in `out/reword_results.json`. Near zero means verdicts track content;
+a high share means re-wording alone moves judgments — the failure mode public 2026 audits
+show when judge false-approval rates collapse under paraphrase. The invariant judge and the
+surface-keyed judge are both exercised in `tests/test_reword.py`, so the detector itself is
+verified, not asserted.
 
 ### Verbosity probe
 
