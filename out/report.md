@@ -1,6 +1,6 @@
 # Judge calibration report — mock
 
-**400 items · agreement 90.0% (95% CI 0.87–0.9275) · Cohen's κ 0.788 (CI 0.7224–0.8462) · TPR(good) 0.891 · TNR(bad) 0.916**
+**400 scored of 400 items · agreement 90.0% (95% CI 0.87–0.9275) · Cohen's κ 0.788 (CI 0.7224–0.8462) · TPR(good) 0.891 · TNR(bad) 0.916**
 
 | metric | value |
 |---|---|
@@ -11,7 +11,14 @@
 | tpr_on_good | 0.8911 |
 | tnr_on_bad | 0.9161 |
 
-## Agreement by slice (find where the judge is lying)
+## Findings
+- **WARN** `SLICE-BELOW-THRESHOLD`: slice_agreement_difficulty slice 'hard' is below min_slice_agreement
+
+## Judge output failures
+- 0 of 400 outputs unusable (0 unparseable, 0 invalid label); rate 0.0% (limit 5.0%) → ok
+- Unusable outputs are excluded from every agreement statistic above.
+
+## Agreement by slice (threshold: 85%)
 **slice_agreement_domain**
 - clinical: 87.2% (n=94)
 - coding: 92.5% (n=107)
@@ -21,12 +28,13 @@
 **slice_agreement_difficulty**
 - advanced: 97.6% (n=125)
 - core: 92.7% (n=137)
-- hard: 80.4% (n=138)
+- hard: 80.4% (n=138)  ⚠️
 
-## Verbosity bias probe
-- median_len_when_judged_good: 47
-- median_len_when_judged_bad: 57
-- verdict_length_gap_ratio: 0.828
+## Verbosity bias probe (within human-label strata)
+Judge pass rate on the longer vs shorter half of each stratum; WARN when any gap reaches 0.15 with at least 10 items per half.
+- human_good: n=257, pass rate long 0.8364 (n=110) vs short 0.932 (n=147), gap -0.0956
+- human_bad: n=143, pass rate long 0.1311 (n=61) vs short 0.0488 (n=82), gap +0.0824
+- flag: ok
 
 ## Cost & latency ledger
 - tokens_in: 0

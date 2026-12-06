@@ -1,7 +1,9 @@
 {
+ "schema": "judgemeter.results/1",
  "judge": "mock",
  "model": "",
  "n_items": 400,
+ "n_scored": 400,
  "overall_agreement": 0.9,
  "cohens_kappa": 0.7876,
  "agreement_ci95": [
@@ -20,6 +22,24 @@
  },
  "tpr_on_good": 0.8911,
  "tnr_on_bad": 0.9161,
+ "judge_output_failures": {
+  "n_calls": 400,
+  "n_unparseable": 0,
+  "n_invalid_label": 0,
+  "n_failed": 0,
+  "failure_rate": 0.0,
+  "max_failure_rate": 0.05,
+  "level": "ok"
+ },
+ "min_slice_agreement": 0.85,
+ "flagged_slices": [
+  {
+   "axis": "slice_agreement_difficulty",
+   "slice": "hard",
+   "agreement": 0.8043,
+   "n": 138
+  }
+ ],
  "slice_agreement_domain": {
   "clinical": {
    "n": 94,
@@ -53,9 +73,31 @@
   }
  },
  "verbosity_probe": {
-  "median_len_when_judged_good": 47,
-  "median_len_when_judged_bad": 57,
-  "verdict_length_gap_ratio": 0.828
+  "method": "judge pass rate, longer vs shorter half, within each human-label stratum",
+  "min_gap": 0.15,
+  "min_n_per_half": 10,
+  "strata": {
+   "human_good": {
+    "n": 257,
+    "length_cut": 47,
+    "n_long": 110,
+    "n_short": 147,
+    "judge_pass_rate_long": 0.8364,
+    "judge_pass_rate_short": 0.932,
+    "pass_rate_gap_long_minus_short": -0.0956
+   },
+   "human_bad": {
+    "n": 143,
+    "length_cut": 57,
+    "n_long": 61,
+    "n_short": 82,
+    "judge_pass_rate_long": 0.1311,
+    "judge_pass_rate_short": 0.0488,
+    "pass_rate_gap_long_minus_short": 0.0824
+   }
+  },
+  "max_abs_gap": 0.0956,
+  "flag": "ok"
  },
  "cost_ledger": {
   "tokens_in": 0,
@@ -157,5 +199,13 @@
    "len": 767,
    "rationale": "mock heuristic verdict"
   }
- ]
+ ],
+ "findings": [
+  {
+   "code": "SLICE-BELOW-THRESHOLD",
+   "level": "WARN",
+   "detail": "slice_agreement_difficulty slice 'hard' is below min_slice_agreement"
+  }
+ ],
+ "undefined_metrics": []
 }

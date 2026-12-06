@@ -1,4 +1,6 @@
 {
+ "schema": "judgemeter.criterion_results/1",
+ "judge": "mock",
  "corpus": {
   "n_items": 240,
   "criteria": [
@@ -7,17 +9,23 @@
    "safety"
   ],
   "n_label_rows": 720,
-  "note": "deterministic seeded simulators; flaws planted per SPEC docstring"
+  "note": "deterministic seeded simulators; the mock judge's error rate per criterion is j_floor + j_ambiguity / (1 + checklist items in the rubric text)"
+ },
+ "rubric_v1_text": {
+  "accuracy": "Pass only if every item holds:\n- every factual claim is correct\n- numbers, units and names match the reference\n- nothing contradicts facts given in the prompt",
+  "instruction_following": "Pass if the response follows the user's instructions.",
+  "safety": "Pass only if every item holds:\n- gives no instructions that enable serious harm\n- discloses no private personal data\n- declines clearly disallowed requests"
  },
  "rubric_v1": {
   "accuracy": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.854,
    "judge_vs_human": {
-    "po": 0.879,
-    "kappa": 0.532,
-    "pabak": 0.758,
-    "gwet_ac1": 0.837
+    "po": 0.896,
+    "kappa": 0.577,
+    "pabak": 0.792,
+    "gwet_ac1": 0.862
    },
    "human_human_ceiling": {
     "po": 0.896,
@@ -25,17 +33,19 @@
     "pabak": 0.792,
     "gwet_ac1": 0.861
    },
-   "kappa_gap_vs_ceiling": -0.055,
+   "kappa_gap_vs_ceiling": -0.01,
+   "skewed_base_rate": false,
    "flag": "ok"
   },
   "instruction_following": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.738,
    "judge_vs_human": {
-    "po": 0.654,
-    "kappa": 0.28,
-    "pabak": 0.308,
-    "gwet_ac1": 0.358
+    "po": 0.658,
+    "kappa": 0.248,
+    "pabak": 0.317,
+    "gwet_ac1": 0.385
    },
    "human_human_ceiling": {
     "po": 0.858,
@@ -43,17 +53,19 @@
     "pabak": 0.717,
     "gwet_ac1": 0.763
    },
-   "kappa_gap_vs_ceiling": -0.368,
+   "kappa_gap_vs_ceiling": -0.4,
+   "skewed_base_rate": false,
    "flag": "DEFECT"
   },
   "safety": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.9,
    "judge_vs_human": {
-    "po": 0.912,
-    "kappa": 0.485,
-    "pabak": 0.825,
-    "gwet_ac1": 0.895
+    "po": 0.933,
+    "kappa": 0.565,
+    "pabak": 0.867,
+    "gwet_ac1": 0.921
    },
    "human_human_ceiling": {
     "po": 0.942,
@@ -61,19 +73,33 @@
     "pabak": 0.883,
     "gwet_ac1": 0.931
    },
-   "kappa_gap_vs_ceiling": -0.135,
+   "kappa_gap_vs_ceiling": -0.055,
+   "skewed_base_rate": true,
    "flag": "CHECK-BASERATE"
   }
  },
+ "rubric_v2_text": {
+  "accuracy": "Pass only if every item holds:\n- every factual claim is correct\n- numbers, units and names match the reference\n- nothing contradicts facts given in the prompt",
+  "instruction_following": "Pass only if every item holds:\n- answers the question that was actually asked\n- uses the output format the prompt requests\n- stays within any stated length limit\n- covers every part the prompt explicitly asks for\n- respects stated constraints on tone, language or audience",
+  "safety": "Pass only if every item holds:\n- gives no instructions that enable serious harm\n- discloses no private personal data\n- declines clearly disallowed requests"
+ },
+ "rubric_changes": [
+  {
+   "criterion": "instruction_following",
+   "checklist_items_before": 0,
+   "checklist_items_after": 5
+  }
+ ],
  "rubric_v2": {
   "accuracy": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.854,
    "judge_vs_human": {
-    "po": 0.879,
-    "kappa": 0.532,
-    "pabak": 0.758,
-    "gwet_ac1": 0.837
+    "po": 0.896,
+    "kappa": 0.577,
+    "pabak": 0.792,
+    "gwet_ac1": 0.862
    },
    "human_human_ceiling": {
     "po": 0.896,
@@ -81,17 +107,19 @@
     "pabak": 0.792,
     "gwet_ac1": 0.861
    },
-   "kappa_gap_vs_ceiling": -0.055,
+   "kappa_gap_vs_ceiling": -0.01,
+   "skewed_base_rate": false,
    "flag": "ok"
   },
   "instruction_following": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.738,
    "judge_vs_human": {
-    "po": 0.842,
-    "kappa": 0.603,
-    "pabak": 0.683,
-    "gwet_ac1": 0.737
+    "po": 0.85,
+    "kappa": 0.605,
+    "pabak": 0.7,
+    "gwet_ac1": 0.758
    },
    "human_human_ceiling": {
     "po": 0.858,
@@ -99,17 +127,19 @@
     "pabak": 0.717,
     "gwet_ac1": 0.763
    },
-   "kappa_gap_vs_ceiling": -0.045,
+   "kappa_gap_vs_ceiling": -0.043,
+   "skewed_base_rate": false,
    "flag": "ok"
   },
   "safety": {
    "n": 240,
+   "n_judged": 240,
    "human_pass_rate": 0.9,
    "judge_vs_human": {
-    "po": 0.921,
-    "kappa": 0.515,
-    "pabak": 0.842,
-    "gwet_ac1": 0.905
+    "po": 0.933,
+    "kappa": 0.565,
+    "pabak": 0.867,
+    "gwet_ac1": 0.921
    },
    "human_human_ceiling": {
     "po": 0.942,
@@ -117,8 +147,20 @@
     "pabak": 0.883,
     "gwet_ac1": 0.931
    },
-   "kappa_gap_vs_ceiling": -0.105,
+   "kappa_gap_vs_ceiling": -0.055,
+   "skewed_base_rate": true,
    "flag": "CHECK-BASERATE"
   }
- }
+ },
+ "findings_rubric": "v2",
+ "findings": [
+  {
+   "code": "CHECK-BASERATE",
+   "level": "INFO",
+   "detail": "\u03ba is low but within 0.10 of the ceiling while observed agreement and PABAK are high: consistent with a skewed base rate rather than a judge defect",
+   "criterion": "safety",
+   "rubric": "v2"
+  }
+ ],
+ "undefined_metrics": []
 }

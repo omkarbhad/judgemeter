@@ -2,118 +2,199 @@
 
 **Prove the grader before trusting the number.**
 
-A dependency-free harness that calibrates an LLM-as-a-judge against held-out
-human labels, finds *where* it disagrees (per-slice, not aggregate), probes
-known judge biases, tracks cost per verdict, and ships a markdown report you
-can hand to a stakeholder.
+A dependency-free Python harness that calibrates an LLM-as-a-judge against held-out human labels, surfaces per-slice failures and TPR/TNR asymmetry (see the [glossary](#glossary)), probes verbosity and pairwise position bias, separates rubric defects from base-rate artifacts, and emits machine-readable JSON plus a stakeholder markdown report.
 
-## Why
-Any team that uses LLM judges eventually trusts a number they never audited.
-The failure is not average accuracy — it's the **correlated errors**: slices
-where judge and model share a blind spot, verbosity artifacts, and the
-asymmetry between false-passes (which poison RL rewards and ship bad content)
-and false-fails (which burn expert review hours). `judgemeter` makes all three
-visible before they cost you.
+## 2-Minute Quickstart
 
-## Quickstart (works offline — mock judge simulates realistic flaws)
+Requires Python 3.11+ (zero runtime dependencies).
+
 ```bash
-python3 make_sample.py                                  # 400-item synthetic corpus
+python3 make_sample.py && python3 judgemeter.py --data data/sample.csv --judge mock --out out
+```
+
+Expected stdout shape:
+
+```json
+{
+ "n_items": <int>,
+ "n_scored": <int>,
+ "overall_agreement": <float|null>,
+ "cohens_kappa": <float|null>,
+ "tpr_on_good": <float|null>,
+ "tnr_on_bad": <float|null>,
+ "disagreements_total": <int>
+}
+report -> out/report.md
+```
+
+Run the full offline demo (binary calibration, per-criterion calibration with rubric rewrite loop, and pairwise position-swap probe):
+
+```bash
+make demo
+```
+
+## CLI Modes
+
+Every mode accepts `--judge mock` (offline, deterministic) or `--judge openai` (any OpenAI-compatible chat-completions endpoint), and every mode honours `--fail-on-warning`.
+
+### 1. Binary calibration (`--mode binary`, default)
+
+Scores a CSV of human-labeled items, computes bootstrap confidence intervals, slices agreement by `domain` and `difficulty`, runs the verbosity-bias probe, tracks token cost/latency, and exports adjudication examples to `<out>/results.json` and `<out>/report.md`.
+
+```bash
+# Offline deterministic mock judge
 python3 judgemeter.py --data data/sample.csv --judge mock --out out
-cat out/report.md
-```
-Smoke-run results on the synthetic corpus (see `out/results.json`; `python3
-scripts/check_parity.py` asserts README == results files): **90.0%
-agreement, κ 0.788 [0.722–0.846], hard-difficulty slice drops to 80.4%**
-(⚠️ flagged automatically),
-TPR(good) 0.89 vs TNR(bad) 0.92 asymmetry surfaced, 40 disagreements exported
-as adjudication examples. The mock judge *was built to have these flaws* —
-the point is that the harness finds them, which is what it will do to a real judge.
 
-## Per-criterion calibration (which rubric line is broken?)
-An aggregate κ can't tell you *where* the judge fails. `examples/criterion_level.py`
-scores a 3-criterion rubric (accuracy / instruction_following / safety), each with
-two human annotators + the judge, and reports κ **against the human-human ceiling**
-for the same criterion, with PABAK and Gwet AC1 alongside because κ collapses under
-skewed base rates:
+# Gate a pipeline: exit code 3 if any WARN or DEFECT finding is reported
+python3 judgemeter.py --data data/sample.csv --judge mock --min-slice-agreement 0.85 --fail-on-warning --out out
 
-```bash
-python3 examples/criterion_level.py --rewrite   # deterministic, stdlib-only
-cat out/criterion_report.md
-```
-
-Verified output on the seeded corpus (see `out/criterion_results.json`):
-`instruction_following` κ **0.280 vs a 0.648 human ceiling → DEFECT flagged**; the
-rewrite→re-score loop lifts it to **0.603** without re-annotating — that defect was
-rubric ambiguity. `safety` κ **0.485** looks terrible but PABAK **0.825** / AC1
-**0.895** say the raters agree: it's a ~5% base-rate artifact (**CHECK-BASERATE**,
-κ unmoved by the rewrite), not a judge defect. Chasing it would have wasted a rubric
-cycle. The simulators here have planted flaws on purpose — the point is the harness
-names the right criterion, which is what it will do to a real judge.
-
-## Plugging in a real judge + your data
-CSV columns: `id,domain,difficulty,prompt,response,human_label,reference`
-```bash
-export JUDGEMETER_API_KEY=***            # any OpenAI-compatible endpoint
-export JUDGEMETER_BASE_URL=https://...    # optional
+# Hosted OpenAI-compatible judge (--model is required)
+# Key: ~/.config/judgemeter_api_key first, then the JUDGEMETER_API_KEY env var
 python3 judgemeter.py --data data/your.csv --judge openai --model <model> \
-    --price-in 0.6 --price-out 2.4 --out out/
+    --base-url https://api.openai.com/v1 --price-in 0.6 --price-out 2.4 --out out
+
+# Local OpenAI-compatible server (e.g. llama.cpp's llama-server); no API key needed for localhost
+python3 judgemeter.py --data data/your.csv --judge openai --model local \
+    --base-url http://127.0.0.1:8080/v1 --out out
 ```
 
-## What the report contains
-1. Headline: agreement, Cohen's κ, TPR-on-good, TNR-on-bad
-2. Per-slice agreement with a 0.80 warning threshold (domains × difficulty)
-3. Verbosity-bias probe (median length of responses judged good vs bad)
-4. Cost & latency ledger (tokens, $/verdict, p50/p95 latency)
-5. Disagreement table with rationales → human adjudication queue
-6. `results.json` for trend tracking across judge/rubric versions
+Real-judge behaviour:
 
-## Design notes
-- Judge and human annotators **must share one label schema** — that's what makes
-  agreement computable. Enforce it upstream, not here.
-- **Bootstrap confidence intervals** on agreement/κ — because a 50-item slice
-  with 82% agreement is not evidence (method adapted from
-  [LLM-judge-reporting](https://github.com/UW-Madison-Lee-Lab/LLM-judge-reporting), Lee et al. 2025).
-- **Position-swap consistency** for pairwise judges (call judge(A,B) then judge(B,A);
-  flip-rate = position bias) — concept from Walling et al., *Pairwise Judge
-  Debiasing* (arXiv 2504.01990, 2025). Runnable proof:
-  `python3 examples/position_swap_probe.py` recovers a planted 0.25 position bias
-  as **flip-rate 0.2583 on 120 pairs** (`out/swap_results.json`).
+- **Unusable outputs are not guessed.** Judge text with no JSON object carrying a string `label` is counted as *unparseable*; a label outside the allowed set (after case-insensitive matching, so `"Good"` is accepted as `good`) is counted as *invalid*. Both are excluded from every agreement statistic and reported under `judge_output_failures`. A failure rate above `--max-failure-rate` is a `DEFECT` finding; any lower non-zero rate is a `WARN`.
+- **Retries.** HTTP 429, HTTP 5xx, timeouts and connection errors are retried up to `--max-attempts` times with exponential backoff and jitter; a `Retry-After` header sets the wait when present. Other HTTP errors stop the run.
+- **Checkpoint and resume.** Each verdict is appended to a JSONL checkpoint as it arrives (`--checkpoint`, default `<out>/checkpoint_<mode>.jsonl`). Re-running the same command skips calls already in the file. A checkpoint written for a different mode, model or base URL is refused.
+- **Keys.** The API key is optional only when `--base-url` points at `localhost`, `127.0.0.1` or `::1`; any other host must use `https` and needs a key.
 
-## What calibrated looks like (the bars worth calibrating to)
-- Snorkel discloses its Underwrite judge as **94.5% agreement with human
-  annotations on a balanced random sample of 200 conversations** before letting it
-  score the leaderboard ([methodology](https://snorkel.ai/leaderboard/snorkel-underwrite/)).
-  That is what "calibrated" looks like stated publicly — a number, a sample size,
-  a sampling scheme. `judgemeter` produces exactly that artifact for your judge.
-- Their [ping-or-peek post](https://snorkel.ai/blog/reward-hacking-coding-agents-peek-or-ask)
-  showed agents read the grader instead of asking the user in ~25% of rollouts —
-  the companion repo [`tracegrade`](https://github.com/omkarbhad/tracegrade) flags
-  exactly that failure class in trajectories.
+### 2. Per-criterion calibration (`--mode criterion`)
 
-## Related tools worth knowing (this harness's intellectual neighborhood)
-- [openai/simple-evals](https://github.com/openai/simple-evals) — how a lab ships graders
-- [prometheus-eval/prometheus-eval](https://github.com/prometheus-eval/prometheus-eval) — open judge models w/ rubrics
-- [allenai/reward-bench](https://github.com/allenai/reward-bench) — evals of reward models (the RM cousin of judge evals)
-- [ScalerLab/JudgeBench](https://github.com/ScalerLab/JudgeBench) — judge-vs-verified-answer accuracy
-- UKGovernmentBEIS/inspect — the eval-framework endgame this protos
+Evaluates each rubric criterion separately against a dual-annotated human-human ceiling using observed agreement (`po`), Cohen's κ, PABAK, and Gwet's AC1. A κ more than 0.10 below the ceiling is always a `DEFECT`, even on a skewed criterion. `CHECK-BASERATE` (an `INFO` finding) is reported only when the gap is inside that line but κ is low while `po` and PABAK are high.
 
-## Regression discipline
-- One binary schema by default; extend `confusion()` for ordinal labels.
-- The mock backend doubles as a regression test for the metric code:
-  known injected flaws must be recovered by the harness.
-- Iteration protocol: change rubric → rerun on **validation split only** →
-  re-validate on fresh human batch before trusting the new number.
+```bash
+# Seeded simulator + rubric rewrite -> re-score loop
+python3 judgemeter.py --mode criterion --rewrite --out out
 
-## Status / roadmap
-- [x] slice analysis, κ, TPR/TNR asymmetry, verbosity probe, cost ledger
-- [x] per-criterion κ / PABAK / Gwet AC1 vs human ceiling + rewrite→re-score loop (`examples/criterion_level.py`)
-- [ ] ordinal label schemas + weighted κ
-- [x] position-bias probe: helper `pairwise_swap_consistency()` run on a seeded
-      pairwise corpus (`examples/position_swap_probe.py`, flip-rate 0.2583 vs
-      planted 0.25); wiring into the main CLI for real pairwise judges is open
-- [ ] judge ensemble + agreement-matrix distillation signal
-- [ ] drift tracking across model versions (frozen holdout runs)
-- [ ] MT-Bench transfer run (needs the human-judgment export; method ready, numbers absent until run)
+# Your own labels (item,criterion,human1,human2,judge); judge labels are taken as given
+python3 judgemeter.py --mode criterion --data path/to/criteria.csv --out out
 
-MIT. Written while building production eval pipelines; every metric here has a
-failure story behind it.
+# Real judge labels each row from the rubric text (CSV adds prompt,response; judge column not needed)
+python3 judgemeter.py --mode criterion --data path/to/criteria.csv --judge openai --model <model> \
+    --rubric rubric_v1.json --rewrite --rubric-v2 rubric_v2.json --out out
+```
+
+The rubric is real text, one entry per criterion (built-ins: `CRITERION_RUBRIC_V1`, `CRITERION_RUBRIC_V2`; override with a JSON object `{"criterion": "text"}`). The real judge receives that text in its system prompt. With `--rewrite` the report shows exactly which criteria changed, the before/after text, and the flag movement. The mock judge's error rate is a programmed function of the number of checklist lines (`- ...`) in each criterion's text, so the mock rewrite loop demonstrates the mechanics, not that checklists fix real judges.
+
+Writes `<out>/criterion_results.json` and `<out>/criterion_report.md`. With `--fail-on-warning`, the gate reads the findings for the last rubric scored (v2 when `--rewrite` is set).
+
+### 3. Position-swap bias probe (`--mode swap`)
+
+Evaluates pairwise order sensitivity by scoring `(A, B)` and `(B, A)` and reporting `position_consistency` and `flip_rate`. A flip rate above `--max-flip-rate` is a `WARN`.
+
+```bash
+# Seeded synthetic pairs with a planted first-position bias
+python3 judgemeter.py --mode swap --out out
+
+# Real judge on your pairs (id,prompt,response_a,response_b)
+python3 judgemeter.py --mode swap --data pairs.csv --judge openai --model <model> --out out
+```
+
+Writes `<out>/swap_results.json`.
+
+### 4. Run-to-run regression diff (`--mode diff`)
+
+Compares two binary calibration `results.json` runs (`--baseline` vs `--candidate`), reporting agreement and κ deltas, newly degraded or resolved slices, cost deltas, and an overall verdict (`IMPROVED`, `UNCHANGED`, or `REGRESSED`). Under `--fail-on-warning`, exits with code `3` if Cohen's κ drops by more than `--max-kappa-drop` (default `0.05`) or any new slice degrades.
+
+```bash
+python3 judgemeter.py --mode diff --baseline out/run_a/results.json \
+    --candidate out/run_b/results.json --fail-on-warning --out out/diff
+```
+
+Writes `<out>/diff_results.json` and `<out>/diff_report.md` (Python API: `judgemeter.compare_runs(baseline, candidate)`).
+
+### Verbosity probe
+
+Response length often correlates with the true label (good answers tend to be longer), so comparing lengths by verdict alone confuses that correlation with bias. The probe first splits items by human label; inside each stratum it compares the judge's pass rate on the longer half with the shorter half. A gap of at least `0.15` in any stratum with 10 or more items per half is a `WARN`.
+
+### Rogan-Gladen Bias-Adjusted Rate & Budget Allocation (Python API)
+
+- `judgemeter.bias_adjusted_rate(p_obs, tpr, tnr, n_test, m0, m1, alpha=0.05)` implements the Rogan-Gladen correction and confidence interval described by Lee et al. (2025) using only Python's standard library (`statistics.NormalDist`), returning `{"point": <float>, "ci_low": <float>, "ci_high": <float>, "alpha": <float>}`.
+- `judgemeter.optimal_calibration_allocation(p_obs, tpr, tnr, budget)` computes the Neyman-optimal `(m_pos, m_neg)` split of a human-labeling budget that minimizes the calibration-set variance of the bias-adjusted rate estimator.
+
+## What Broke in Review & What We Hardened
+
+- **Unparseable outputs silently inflated TNR:** malformed or out-of-schema judge responses previously fell back to `bad`, hiding broken prompts behind an artificial true-negative rate. They are now excluded from all agreement metrics, counted under `judge_output_failures`, and flagged as `WARN` or `DEFECT`.
+- **Skewed base-rate notes masked real rubric defects:** `CHECK-BASERATE` previously preempted the ceiling-gap check on skewed criteria. The ceiling-gap check now runs first so any criterion far below the human-human ceiling is always flagged `DEFECT`.
+- **Unconditioned verbosity probe confused label correlation with bias:** comparing response length by verdict alone tripped on unbiased judges whenever good answers were longer than bad ones. The probe now conditions on the human label first and compares longer vs. shorter halves inside each stratum.
+
+## Input & Output Schemas
+
+### Binary CSV Input (`--mode binary`)
+
+Required columns:
+- `id`: unique item identifier (duplicate ids are rejected with their row numbers)
+- `domain`: first slice axis (e.g., `coding`, `finance`, `clinical`, `legal`)
+- `difficulty`: second slice axis (e.g., `core`, `advanced`, `hard`)
+- `prompt`: input prompt
+- `response`: model response to grade
+- `human_label`: ground truth (`good` or `bad`)
+- `reference` *(optional)*: reference answer
+
+### Per-Criterion CSV Input (`--mode criterion --data ...`)
+
+Required columns: `item,criterion,human1,human2,judge` where `human1`, `human2`, and `judge` are `pass` or `fail`. With `--judge openai`, `judge` is not needed and `prompt,response` are required. Each `(item, criterion)` pair must be unique.
+
+### Pairs CSV Input (`--mode swap --data ...`)
+
+Required columns: `id,prompt,response_a,response_b`; ids must be unique.
+
+### Outputs
+
+`results.json` carries `"schema": "judgemeter.results/1"`; `criterion_results.json` and `swap_results.json` carry their own schema ids. The JSON is strict: undefined metrics (such as TNR when there are no human-bad items) are written as `null` and listed with a reason under `undefined_metrics`. Every file has a `findings` list of `{code, level, detail}` with level `DEFECT`, `WARN` or `INFO`. The full contract (required keys and types) is in [DESIGN.md](DESIGN.md#output-contract).
+
+## Exit Codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Passed |
+| `1` | Input or runtime error (invalid CSV, missing API key, judge endpoint failure after retries) |
+| `2` | Usage error (bad or conflicting command-line arguments, e.g. `--judge openai` without `--model`) |
+| `3` | Gate tripped (`--fail-on-warning` and at least one `WARN` or `DEFECT` finding) |
+
+## Glossary
+
+- **TPR (true positive rate)**: of the items humans labelled `good`, the share the judge also called `good`.
+- **TNR (true negative rate)**: of the items humans labelled `bad`, the share the judge also called `bad`. A low TNR means defective outputs pass.
+- **Cohen's κ (kappa)**: agreement between two raters corrected for the agreement expected by chance from each rater's label frequencies.
+- **Base rate**: how common a label is, e.g. the share of items that pass a criterion. When one label dominates, chance agreement is high and κ drops even if raters rarely disagree.
+- **PABAK**: prevalence-and-bias-adjusted kappa, `2 × observed agreement − 1`; it is κ computed as if both labels were equally common.
+- **AC1 (Gwet's AC1)**: a chance-corrected agreement coefficient whose chance term stays small under skewed base rates, so it is more stable than κ there.
+- **Ceiling (human-human ceiling)**: the agreement between two human annotators on the same items; a judge is not expected to agree with a human more than humans agree with each other.
+- **Rogan-Gladen estimator**: corrects an observed positive rate for a classifier's known TPR and TNR: `(p_obs + TNR − 1) / (TPR + TNR − 1)`.
+
+## References
+
+- Lee et al. (2025), "How to Correctly Report LLM-as-a-Judge Evaluations", arXiv:2511.21140 — Rogan-Gladen correction and confidence interval used by `bias_adjusted_rate`.
+- Shi et al., "Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge", arXiv:2406.07791 — position consistency under response swapping.
+
+## What This Does Not Do
+
+- **Not a full eval runner or prompt optimizer**: `judgemeter` audits the grader; it does not orchestrate model rollouts or rewrite prompts automatically.
+- **Cannot detect correlated human + judge blind spots**: if both humans and judge agree on a wrong answer, agreement metrics will not catch it.
+- **Does not replace fresh held-out human batches**: iterating on a rubric against the same calibration set overfits the grader. See [DESIGN.md](DESIGN.md) for the full threat model and failure modes.
+
+## Development
+
+```bash
+make lint   # syntax + AST check + public-doc hygiene check
+make test   # unit, core-claim, and golden-report tests
+make demo   # regenerate the sample corpus and write all demo reports into out/ (gitignored)
+```
+
+## How the Three Projects Fit Together
+
+- **[`judgemeter`](https://github.com/omkarbhad/judgemeter)** *(this repo)* — calibrates the LLM judge itself against human labels before you trust its scores.
+- **[`tracegrade`](https://github.com/omkarbhad/tracegrade)** — audits agent execution trajectories for process failures (such as grader-peeking or reward hacking) that final-answer grading misses.
+- **[`lendbench`](https://github.com/omkarbhad/lendbench)** — domain benchmark that ties the pipeline together; see `lendbench/examples/end_to_end_pipeline.py` for an end-to-end integration example.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

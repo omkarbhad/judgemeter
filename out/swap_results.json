@@ -1,10 +1,22 @@
 {
+ "schema": "judgemeter.swap_results/1",
+ "judge": "mock",
  "probe": {
   "position_consistency": 0.7417,
   "flip_rate": 0.2583,
-  "n": 120
+  "n": 120,
+  "n_excluded": 0
  },
- "seeded_position_bias": 0.25,
+ "max_flip_rate": 0.1,
  "n_pairs": 120,
- "note": "mock pairwise judge with planted 0.25 position bias; harness recovers it"
+ "note": "mock pairwise judge with planted position bias; harness recovers it",
+ "seeded_position_bias": 0.25,
+ "findings": [
+  {
+   "code": "POSITION-BIAS",
+   "level": "WARN",
+   "detail": "verdict changes when the two responses swap positions more often than max_flip_rate"
+  }
+ ],
+ "undefined_metrics": []
 }
