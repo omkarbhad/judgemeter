@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "judgemeter"
+version = "0.2.0"
+description = "Dependency-free LLM-as-a-judge calibration harness"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Omkar Bhad" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+judgemeter = "judgemeter:main"
+
+[tool.setuptools]
+py-modules = ["judgemeter"]
+packages = ["judgemeter_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
