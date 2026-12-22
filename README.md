@@ -1,37 +1,59 @@
-# judgemeter
+# JudgeMeter
 
-**Prove the grader before trusting the number.**
+**Check your AI judge against people before you trust its scores.**
 
-A dependency-free Python harness that calibrates an LLM-as-a-judge against held-out human labels, surfaces per-slice failures and TPR/TNR asymmetry (see the [glossary](#glossary)), probes verbosity, pairwise position, and wording sensitivity, separates rubric defects from base-rate artifacts, and emits machine-readable JSON plus a stakeholder markdown report.
+[![CI](https://github.com/omkarbhad/judgemeter/actions/workflows/ci.yml/badge.svg)](https://github.com/omkarbhad/judgemeter/actions/workflows/ci.yml)
+![Python 3.11 or newer](https://img.shields.io/badge/python-3.11_or_newer-blue)
+[![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-## 2-Minute Quickstart
+![The AI judge agrees with people on core and advanced questions, but not often enough on hard ones](assets/overview.svg)
 
-Requires Python 3.11+ (zero runtime dependencies).
+## Why this exists
+
+Teams now use one AI model to grade another. Is this answer good or bad? The score only
+means something if the judge agrees with people, and an average can hide where it doesn't.
+A judge can look fine overall and still be unreliable on hard questions, favor longer
+answers, or change its mind when you swap the order.
+
+JudgeMeter compares the judge with human labels and shows you where you can trust it.
+
+## What it tells you
+
+| Your question | How it checks |
+|---|---|
+| Does the judge agree with people? | Agreement and Cohen's κ, with confidence intervals |
+| Where does it go wrong? | The same numbers split by topic and difficulty |
+| Is it as good as a second person? | Judge agreement next to human-human agreement, for each rubric rule |
+| Is it swayed by length, order or wording? | Three bias probes |
+| Did my new prompt make it worse? | A run-to-run comparison that can fail your CI |
+
+New to these terms? See the [glossary](#glossary).
+
+## Try it in a minute
+
+You need Python 3.11 or newer. There is nothing to install and no API key.
 
 ```bash
-python3 make_sample.py && python3 judgemeter.py --data data/sample.csv --judge mock --out out
-```
-
-Expected stdout shape:
-
-```json
-{
- "n_items": <int>,
- "n_scored": <int>,
- "overall_agreement": <float|null>,
- "cohens_kappa": <float|null>,
- "tpr_on_good": <float|null>,
- "tnr_on_bad": <float|null>,
- "disagreements_total": <int>
-}
-report -> out/report.md
-```
-
-Run the full offline demo (binary calibration, per-criterion calibration with rubric rewrite loop, and pairwise position-swap probe):
-
-```bash
+git clone https://github.com/omkarbhad/judgemeter && cd judgemeter
 make demo
 ```
+
+Then open `out/report.md`. The demo uses made-up labels and an offline stand-in for the
+judge that was built to struggle on hard questions. JudgeMeter should find that weakness.
+
+## Use it on your own data
+
+Save your human labels as a CSV ([columns](#input--output-schemas)) and point JudgeMeter at
+any OpenAI-compatible model:
+
+```bash
+python3 judgemeter.py --data your.csv --judge openai --model <model> \
+    --base-url https://api.openai.com/v1 --out out
+```
+
+Put your key in `JUDGEMETER_API_KEY`. A model running on your own machine needs no key.
+
+The rest of this page is the full reference.
 
 ## CLI Modes
 
