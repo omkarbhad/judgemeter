@@ -225,11 +225,11 @@ make demo   # regenerate the sample corpus and write all demo reports into out/ 
 
 ## Similar tools
 
-- [judgemeter on PyPI (aman-singh01)](https://pypi.org/project/judgemeter/) — separate project with the same name covering human agreement, position bias, and self-consistency; this repo adds per-criterion human-ceiling checks, wording-sensitivity and verbosity probes, Rogan-Gladen adjustment, and CI gating.
-- [bengodgart/llm-judge-calibration](https://github.com/bengodgart/llm-judge-calibration) — stdlib-only judge calibration with Cohen's κ, CIs, and position/verbosity probes; this repo adds per-criterion human-ceiling comparison, Rogan-Gladen bias adjustment, and a wording-sensitivity probe.
-- [christianmacion/judge-harness](https://github.com/christianmacion/judge-harness) — rubric eval harness validating judges against human labels with κ, bootstrap CIs, and swap flip rate; this repo also includes a CLI CI gate (`--fail-on-warning`), run-to-run diffs, and Neyman budget allocation.
-- [Judgewright by Nor AI](https://judge.norai.tech/tools/judgewright) — browser tool for pasting judge verdicts next to human labels; this repo runs offline in Python with checkpoint/resume for OpenAI-compatible endpoints.
-- [MLflow LLM Judge Calibration](https://mlflow.org/articles/llm-judge-calibration/) — calibration workflows integrated with the MLflow tracking platform; this repo has zero runtime dependencies and needs no server.
+- [judgemeter on PyPI](https://pypi.org/project/judgemeter/): a different project with the same name. It checks agreement with people, position bias and self-consistency, and has a browser version. This repo also compares each criterion with how well people agree, and tests whether a reworded prompt changes the score.
+- [llm-judge-calibration](https://github.com/bengodgart/llm-judge-calibration): agreement with people overall and per category, with position and length bias, in the standard library. This repo also corrects the pass rate for the judge's known errors (Rogan-Gladen).
+- [judge-harness](https://github.com/christianmacion/judge-harness): runs a judge on a rubric and checks it against human labels. This repo also reports each domain and difficulty on its own, and can compare two runs.
+- [Judgewright](https://judge.norai.tech/tools/judgewright): the quickest way to check a judge. Paste its verdicts beside human labels in the browser. This repo runs in a script or in CI.
+- [MLflow's guide to judge calibration](https://mlflow.org/articles/llm-judge-calibration/): explains the method well. This repo is a small tool that does it.
 
 ## How the Three Projects Fit Together
 
