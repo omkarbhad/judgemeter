@@ -153,7 +153,7 @@ Response length often correlates with the true label (good answers tend to be lo
 - `judgemeter.bias_adjusted_rate(p_obs, tpr, tnr, n_test, m0, m1, alpha=0.05)` implements the Rogan-Gladen correction and confidence interval described by Lee et al. (2025) using only Python's standard library (`statistics.NormalDist`), returning `{"point": <float>, "ci_low": <float>, "ci_high": <float>, "alpha": <float>}`.
 - `judgemeter.optimal_calibration_allocation(p_obs, tpr, tnr, budget)` computes the Neyman-optimal `(m_pos, m_neg)` split of a human-labeling budget that minimizes the calibration-set variance of the bias-adjusted rate estimator.
 
-## What Broke in Review & What We Hardened
+## What Broke in Review & What I Hardened
 
 - **Unparseable outputs silently inflated TNR:** malformed or out-of-schema judge responses previously fell back to `bad`, hiding broken prompts behind an artificial true-negative rate. They are now excluded from all agreement metrics, counted under `judge_output_failures`, and flagged as `WARN` or `DEFECT`.
 - **Skewed base-rate notes masked real rubric defects:** `CHECK-BASERATE` previously preempted the ceiling-gap check on skewed criteria. The ceiling-gap check now runs first so any criterion far below the human-human ceiling is always flagged `DEFECT`.
@@ -222,6 +222,14 @@ make lint   # syntax + AST check + public-doc hygiene check
 make test   # unit, core-claim, and golden-report tests
 make demo   # regenerate the sample corpus and write all demo reports into out/ (gitignored)
 ```
+
+## Similar tools
+
+- [judgemeter on PyPI (aman-singh01)](https://pypi.org/project/judgemeter/) — separate project with the same name covering human agreement, position bias, and self-consistency; this repo adds per-criterion human-ceiling checks, wording-sensitivity and verbosity probes, Rogan-Gladen adjustment, and CI gating.
+- [bengodgart/llm-judge-calibration](https://github.com/bengodgart/llm-judge-calibration) — stdlib-only judge calibration with Cohen's κ, CIs, and position/verbosity probes; this repo adds per-criterion human-ceiling comparison, Rogan-Gladen bias adjustment, and a wording-sensitivity probe.
+- [christianmacion/judge-harness](https://github.com/christianmacion/judge-harness) — rubric eval harness validating judges against human labels with κ, bootstrap CIs, and swap flip rate; this repo also includes a CLI CI gate (`--fail-on-warning`), run-to-run diffs, and Neyman budget allocation.
+- [Judgewright by Nor AI](https://judge.norai.tech/tools/judgewright) — browser tool for pasting judge verdicts next to human labels; this repo runs offline in Python with checkpoint/resume for OpenAI-compatible endpoints.
+- [MLflow LLM Judge Calibration](https://mlflow.org/articles/llm-judge-calibration/) — calibration workflows integrated with the MLflow tracking platform; this repo has zero runtime dependencies and needs no server.
 
 ## How the Three Projects Fit Together
 
